@@ -1,0 +1,56 @@
+{
+  "mode": "pve",
+  "biome": "belt",
+  "gravity": 0.5,
+  "width": 3200,
+  "height": 1530,
+  "solids": [
+    {"x":560,"y":1150,"w":200,"h":200,"kind":"glass","shape":"round"},
+    {"x":900,"y":1000,"w":500,"h":500,"kind":"glass","shape":"round"},
+    {"x":1830,"y":980,"w":540,"h":540,"kind":"glass","shape":"round"},
+    {"x":2600,"y":1050,"w":400,"h":400,"kind":"glass","shape":"round"},
+    {"x":3020,"y":1045,"w":90,"h":90,"kind":"metal","shape":"round"},
+    {"x":2390,"y":1150,"w":260,"h":100,"kind":"metal"},
+    {"x":0,"y":1250,"w":3200,"h":280},
+    {"x":1500,"y":850,"w":40,"h":400,"kind":"metal"},
+    {"x":1440,"y":830,"w":160,"h":20,"kind":"hazard"},
+    {"x":2300,"y":820,"w":440,"h":30,"kind":"hazard"},
+    {"x":2720,"y":850,"w":20,"h":220,"kind":"metal"},
+    {"x":1380,"y":1170,"w":140,"h":80,"kind":"metal"},
+    {"x":1760,"y":1190,"w":80,"h":60,"kind":"metal"},
+    {"x":3020,"y":1090,"w":90,"h":160,"kind":"concrete"},
+    {"x":1300,"y":380,"w":160,"h":130,"shape":"lumpy"},
+    {"x":2000,"y":280,"w":120,"h":100,"shape":"lumpy"},
+    {"x":700,"y":560,"w":90,"h":80,"shape":"lumpy"},
+    {"x":2900,"y":500,"w":140,"h":110,"shape":"lumpy"},
+    {"x":300,"y":300,"w":110,"h":90,"shape":"lumpy"},
+    {"x":1650,"y":420,"w":220,"h":36,"kind":"panel","spin":0.3},
+    {"x":1735,"y":413,"w":50,"h":50,"kind":"metal","shape":"round","spin":0.3}
+  ],
+  "bases": {
+    "blue": {
+      "pad": {"x":120,"y":1200,"w":240,"h":60}
+    },
+    "red": {
+      "pad": {"x":2400,"y":1110,"w":240,"h":40}
+    }
+  },
+  "cannons": [
+    {"x":1480,"y":830,"team":"red"},
+    {"x":2520,"y":820,"team":"red"}
+  ],
+  "props": [
+    {"kind":"lamp","x":90,"y":1250},
+    {"kind":"lamp","x":420,"y":1250,"flip":true},
+    {"kind":"radar","x":1560,"y":830},
+    {"kind":"beacon","x":2320,"y":820},
+    {"kind":"beacon","x":2720,"y":820},
+    {"kind":"tank","x":520,"y":1250},
+    {"kind":"saucer","x":1640,"y":1250},
+    {"kind":"beacon","x":1450,"y":1170},
+    {"kind":"lamp","x":2960,"y":1250},
+    {"kind":"beacon","x":3160,"y":1250},
+    {"kind":"starburst","x":840,"y":1250},
+    {"kind":"tank","x":1400,"y":1250}
+  ]
+}

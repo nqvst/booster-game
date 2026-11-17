@@ -2,7 +2,7 @@ import type { Game, GameEvent } from './sim/game.ts'
 import type { Input } from './sim/rocket.ts'
 import type { Mode } from './maps/parse.ts'
 import type { HostHandlers, LobbyMessage, Pilot, Room, RoomClient, RoomPlayer, RosterMessage } from './net.ts'
-import { config } from './config.ts'
+import { config, isStock } from './config.ts'
 import { byId, find } from './dom.ts'
 import { flashLabel, relabel } from './button-label.ts'
 import { anotherMap, mapFor, maps } from './maps/index.ts'
@@ -12,8 +12,7 @@ import { createRenderer } from './render.ts'
 import { createSettingsDialog, loadSettings } from './settings.ts'
 import { cleanPilot, errorMessage, hostRoom, joinRoom } from './net.ts'
 import { loadPilot, showMenu } from './menu.ts'
-import { storedProgress } from './progress.ts'
-import { unlockMessage } from './art/skins.ts'
+import { createCareer } from './career.ts'
 import { renderLobby, switchTeam, teamFor } from './lobby.ts'
 import { encodeSnapshot } from './snapshot.ts'
 import { createRemoteGame } from './remote-game.ts'
@@ -36,10 +35,11 @@ const input = createLocalInput(canvas, config.keys)
 const settings = loadSettings()
 const draw = createRenderer(canvas, config, settings)
 createSettingsDialog(config, settings)
-const progress = storedProgress() // skin unlocks, counted from what this screen shows
+const career = createCareer(showStatus) // achievements and fastest times, counted from what this screen shows
 
 let mode: Mode | null = null // picked in the menu
-let mapName: string | null = null
+let mapName: string | null = null // the host's pick, or the map the host we joined is playing
+let ranked = false // whether the running match's time counts for the scoreboard: gameplay settings untouched
 let game: Game | null = null // the sim this browser runs. null in the menu, the lobby and while joined
 let players: RoomPlayer[] = [] // host: everyone in the room. PvE: all blue
 let localId = LOCAL_ID
@@ -79,7 +79,8 @@ requestAnimationFrame(function frame(now) {
   advance()
   if (remote) drawEvents.push(...remote.show(now / 1000))
   const shown = remote ? remote.game : game
-  for (const goal of shown ? progress.observe(shown, localId, elapsed) : []) showStatus(unlockMessage(goal))
+  if (game && !isStock()) ranked = false
+  if (shown && mapName) career.observe(shown, { localId, dt: elapsed, map: mapName, ranked })
   if (shown) draw(shown, localId, drawEvents, elapsed)
   drawEvents = []
   requestAnimationFrame(frame)
@@ -122,6 +123,7 @@ async function start(pickedMode: Mode, pilot: Pilot) {
 function newGame() {
   if (!mapName || !mode) throw new Error('Starting a game before a mode and map are picked')
   game = createGame(maps[mapName], players, mode)
+  ranked = isStock()
   rosterKey = null // joiners who came in during the lobby haven't heard it yet
   refreshControls()
 }
@@ -129,7 +131,7 @@ function newGame() {
 // Snapshots list rockets by roster order, so joiners hear who's who (and the map) first, and again on any change.
 function sendRoster(activeRoom: Room, sim: Game) {
   if (!mapName) throw new Error('Match running without a map')
-  const roster: RosterMessage = { type: 'roster', mapName, mode: sim.mode, players: sim.rockets.map(({ id, name, team, skin }) => ({ id, name, team, skin })) }
+  const roster: RosterMessage = { type: 'roster', mapName, mode: sim.mode, ranked, players: sim.rockets.map(({ id, name, team, skin }) => ({ id, name, team, skin })) }
   const key = JSON.stringify(roster)
   if (key === rosterKey) return
   activeRoom.broadcast(roster)
@@ -289,6 +291,8 @@ function onRoster(roster: RosterMessage) {
     return
   }
   ui.lobby.hidden = true
+  mapName = roster.mapName
+  ranked = roster.ranked === true // an older host doesn't say
   remote?.roster(maps[roster.mapName], roster)
 }
 
@@ -317,7 +321,7 @@ function openMenu(code: string) {
     onPick: (pickedMode: Mode, pilot: Pilot) => run(start(pickedMode, pilot), 'Starting the game'),
     onJoin: (pilot: Pilot) => run(join(code, pilot), `Joining ${code}`),
   }
-  showMenu(ui.menu, { joinCode: code, rules: config.rules, stats: progress.stats, handlers })
+  showMenu(ui.menu, { joinCode: code, rules: config.rules, career, handlers })
 }
 
 // For async work nobody awaits: a failure still reaches the console and the player.
@@ -338,6 +342,6 @@ const joinCode = location.hash.slice(1).toUpperCase()
 const linkedMap = new URLSearchParams(location.search).get('map')
 refreshControls()
 if (joinCode) openMenu(joinCode)
-else if (linkedMap && maps[linkedMap]) run(start(maps[linkedMap].mode, loadPilot()), 'Starting the game')
+else if (linkedMap && maps[linkedMap]) run(start(maps[linkedMap].mode, loadPilot(career.stats)), 'Starting the game')
 else openMenu('')
 if (linkedMap && !maps[linkedMap]) showStatus(`No map "${linkedMap}". Maps: ${Object.keys(maps).join(', ')}`)

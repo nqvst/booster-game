@@ -55,7 +55,7 @@ assert(Math.abs(Math.abs(shown.rockets[0].angle) - Math.PI) < 0.01, `angle shoul
 
 // Remote game: draws DELAY_SECONDS behind, events fire once that moment reaches them.
 const remote = createRemoteGame()
-remote.roster(map, { type: 'roster', mapName: 'duel', mode: 'pvp', players })
+remote.roster(map, { type: 'roster', mapName: 'duel', mode: 'pvp', ranked: true, players })
 remote.snapshot(encodeSnapshot({ ...game, time: 10 }, events), 50)
 assert.deepEqual(remote.show(50), [], 'events wait until the shown moment reaches them')
 assert.equal(remote.show(50.2).length, events.length, 'events fire once due')

@@ -11,7 +11,7 @@ import { outlinePath } from './solids.ts'
 
 const MINIMAP_SIZE = 240 // CSS pixels along the map's longest edge, less on small screens
 const MINIMAP_MARGIN = 12
-const SCORES_BOTTOM = 56 // CSS pixels: narrow screens put the minimap under the scores
+const SCORES_BOTTOM = 72 // CSS pixels: narrow screens put the minimap under the scores
 const WIDE_SCREEN = 900 // CSS pixels: the minimap fits beside the scores from here up
 
 type Screen = { cw: number; ch: number }

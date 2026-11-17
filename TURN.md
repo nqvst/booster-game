@@ -17,7 +17,7 @@ Peer-to-peer over WebRTC with [PeerJS](https://peerjs.com). No game server. Code
 ```
 
 1. **Credentials.** Before hosting or joining, the game GETs short-lived TURN credentials from our
-   Worker (`worker/turn.ts`). The TURN secret lives only in the Worker.
+   Worker (`worker/turn.ts`, routed from `worker/index.ts`). The TURN secret lives only in the Worker.
 2. **Host.** Invite (PvE) or picking PvP registers `booster-game-<CODE>` on the PeerJS server.
    The link is `…/#<CODE>`.
 3. **Join.** The joiner enters a name and looks up that ID, sending `{ name, protocol }` as connection metadata;
@@ -28,7 +28,7 @@ Peer-to-peer over WebRTC with [PeerJS](https://peerjs.com). No game server. Code
 5. **Lobby (PvP).** The host sends `{ type: 'lobby', players, mapName }` on every change and once a second.
 6. **Play.** The host runs the only sim. Raw data channel, kept small since relayed bytes cost money:
    - Joiners send 1 byte of input when it changes, and once a second as a heartbeat.
-   - The host sends `{ type: 'roster', mapName, mode, players }` when a match starts or players change,
+   - The host sends `{ type: 'roster', mapName, mode, ranked, players }` when a match starts or players change,
      and a binary snapshot (`src/snapshot.ts`, ~70 bytes for a 1v1) 20 times a second.
    - Joiners draw 0.1 s behind the newest snapshot and blend between snapshots (`src/remote-game.ts`).
    - Room full → `{ type: 'full' }`.
@@ -66,7 +66,8 @@ Peer-to-peer over WebRTC with [PeerJS](https://peerjs.com). No game server. Code
 
 ## The TURN Worker
 
-`worker/turn.ts`, config in `worker/wrangler.toml`, live at https://booster-turn.nqvst.workers.dev.
+`worker/turn.ts` behind `worker/index.ts` (which also serves the scoreboard at `/scores`, see README),
+config in `worker/wrangler.toml`, live at https://booster-turn.nqvst.workers.dev.
 
 - `GET /` from an allowed origin → `{ iceServers: [...] }` from Cloudflare's
   `generate-ice-servers` API. Other origins → 403.

@@ -7,7 +7,7 @@ import project from './eslint-rules/index.js';
 const NO_DOM = ['src/sim/**', 'src/maps/parse.ts', 'src/art/props/boxes.ts', 'src/editor/model.ts', 'src/snapshot.ts', 'src/remote-game.ts'];
 
 export default [
-  { ignores: ['dist/', '.claude/', 'eslint-rules/', 'eslint.config.js'] },
+  { ignores: ['dist/', '.claude/', 'worker/.wrangler/', 'eslint-rules/', 'eslint.config.js'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

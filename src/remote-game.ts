@@ -94,6 +94,7 @@ export function blend(game: GameView, from: Snapshot, next: Snapshot | undefined
   game.time = from.time + since
   turnSolids(game)
   game.winner = from.winner
+  game.wonAt = from.winner ? (game.wonAt ?? from.time) : null // to the snapshot: at most 1/20 s late
   for (const [team, state] of teamEntries(from.teams)) Object.assign(game.teams[team], state)
   for (const rocket of game.rockets) blendRocket(rocket, from.rockets, to.rockets, t)
   from.cannons.forEach((c, i) => {

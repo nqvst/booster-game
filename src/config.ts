@@ -47,3 +47,7 @@ export const config = {
 }
 
 export type Config = typeof config
+
+// Whether the tunables are as shipped. Only then does a run's time count for the scoreboard.
+const STOCK = JSON.stringify(config)
+export const isStock = () => JSON.stringify(config) === STOCK

@@ -9,7 +9,8 @@ import { cleanSkin } from './art/skins.ts'
 export type Pilot = { name: string; skin: Skin }
 // JSON the host sends joiners, next to binary snapshots (src/snapshot.ts).
 export type RoomPlayer = Pilot & { id: string; team: Team }
-export type RosterMessage = { type: 'roster'; mapName: string; mode: Mode; players: RoomPlayer[] }
+// ranked: whether this match's time counts for the scoreboard (the host's gameplay settings are stock).
+export type RosterMessage = { type: 'roster'; mapName: string; mode: Mode; ranked: boolean; players: RoomPlayer[] }
 export type LobbyMessage = { type: 'lobby'; mapName: string; players: RoomPlayer[] }
 type HostMessage = RosterMessage | LobbyMessage | { type: 'full' } | { type: 'version' }
 

@@ -11,22 +11,24 @@ export const maps = Object.fromEntries(
   }),
 )
 
-export const DEFAULT_MAP = 'canyon'
+export const DEFAULT_MAP = 'canyon' // the one /art.html shows
 
-// The map in the URL if it's made for this mode, else the first one that is.
+const namesFor = (mode: Mode) => Object.keys(maps).filter((n) => maps[n].mode === mode)
+const pick = (names: string[]) => names[Math.floor(Math.random() * names.length)]
+
+// The map in the URL if it's made for this mode, else a random one that is.
 export function mapFor(wanted: Mode): string {
   const linked = new URLSearchParams(location.search).get('map')
   if (linked && maps[linked]?.mode === wanted) return linked
-  if (maps[DEFAULT_MAP].mode === wanted) return DEFAULT_MAP
-  const name = Object.keys(maps).find((n) => maps[n].mode === wanted)
-  if (!name) throw new Error(`No ${wanted} map in src/maps/. Make one in the editor (mode: ${wanted})`)
-  return name
+  const names = namesFor(wanted)
+  if (!names.length) throw new Error(`No ${wanted} map in src/maps/. Make one in the editor (mode: ${wanted})`)
+  return pick(names)
 }
 
 // A random other map of the mode, so a session rotates through them; the same one if it's the only one.
 export function anotherMap(mode: Mode, current: string): string {
-  const others = Object.keys(maps).filter((n) => maps[n].mode === mode && n !== current)
-  return others.length ? others[Math.floor(Math.random() * others.length)] : current
+  const others = namesFor(mode).filter((n) => n !== current)
+  return others.length ? pick(others) : current
 }
 
 // Dev: a map saved in the editor reloads pages that play maps, not the editor itself.

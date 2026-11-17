@@ -3,6 +3,7 @@ import type { GameEvent, GameView, ShownRocket } from './sim/game.ts'
 import type { Scenery } from './art/scenery.ts'
 import type { Explosion } from './art/effects.ts'
 import { context2d } from './dom.ts'
+import { formatTime } from './scores.ts'
 import { flagHome, flagSpot, otherTeam, teamEntries } from './sim/game.ts'
 import { COLOR, FONT, TEAM } from './art/theme.ts'
 import { clamp, fitCanvas } from './art/brush.ts'
@@ -241,7 +242,17 @@ function drawScores({ ctx, game, config, cw }: Frame) {
   ctx.fillStyle = COLOR.textDim
   ctx.font = `600 11px ${FONT}`
   ctx.fillText(goalText(game, config.rules), cw / 2, 38)
+  if (game.mode === 'pve') drawRunTime(ctx, game, cw)
   ctx.shadowBlur = 0
+}
+
+// PvE is raced against the clock (the scoreboard). Drawn from a fixed left edge so the digits don't jitter.
+function drawRunTime(ctx: CanvasRenderingContext2D, game: GameView, cw: number) {
+  ctx.textAlign = 'left'
+  ctx.letterSpacing = '1px'
+  ctx.fillText(formatTime((game.wonAt ?? game.time) * 1000), cw / 2 - 20, 54)
+  ctx.letterSpacing = '3px'
+  ctx.textAlign = 'center'
 }
 
 function goalText(game: GameView, rules: Config['rules']) {

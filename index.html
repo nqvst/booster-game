@@ -98,6 +98,8 @@
         height: fit-content;
         max-height: calc(100dvh - 32px);
         overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
         box-sizing: border-box;
         padding: 20px;
         background: rgba(10, 14, 30, 0.92);
@@ -164,8 +166,93 @@
         font-size: 13px;
         opacity: 0.8;
       }
-      .menu-appearance {
+      .menu-career {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 16px;
+      }
+      .goal-count,
+      .scores-rules,
+      .scores-note {
+        margin: 0 0 12px;
+        font-size: 13px;
+        opacity: 0.8;
+      }
+      .goal-list,
+      .scores-list {
+        list-style: none;
+        margin: 0 0 16px;
+        padding: 0;
+        text-align: left;
+        font-size: 13px;
+      }
+      .goal-list li {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0 12px;
+        padding: 6px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .goal-list strong {
+        font-weight: 600;
+      }
+      .goal-list span {
+        grid-column: 1;
+        font-size: 12px;
+        opacity: 0.65;
+      }
+      .goal-list em {
+        grid-area: 1 / 2 / span 2;
+        align-self: center;
+        font-style: normal;
+        font-variant-numeric: tabular-nums;
+        opacity: 0.7;
+      }
+      .goal-list li.done strong,
+      .goal-list li.done em {
+        color: #ff9d4d;
+        opacity: 1;
+      }
+      .scores-map {
+        font: inherit;
+        color: inherit;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 6px;
+        padding: 6px 12px;
         margin-left: 6px;
+      }
+      .scores-map option {
+        color: #000;
+      }
+      .scores-list {
+        counter-reset: rank;
+        min-height: 2em;
+      }
+      .scores-list li {
+        counter-increment: rank;
+        display: grid;
+        grid-template-columns: 2.5em 1fr auto;
+        padding: 5px 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        font-variant-numeric: tabular-nums;
+      }
+      .scores-list li::before {
+        content: counter(rank);
+        opacity: 0.6;
+      }
+      .scores-list li:first-child::before {
+        content: '👑';
+        opacity: 1;
+      }
+      .scores-list em {
+        font-style: normal;
+      }
+      .scores-list li.you {
+        background: rgba(255, 122, 26, 0.25);
+        border-radius: 4px;
       }
       dialog.panel {
         padding: 20px;
@@ -326,8 +413,12 @@
       <h1>BOOSTER</h1>
       <label>
         Your name <input id="player-name" maxlength="16" autocomplete="nickname" placeholder="Pilot" />
-        <button type="button" class="menu-appearance">🎨 Appearance</button>
       </label>
+      <div class="menu-career">
+        <button type="button" class="menu-appearance">🎨 Appearance</button>
+        <button type="button" class="menu-achievements">🏅 Achievements</button>
+        <button type="button" class="menu-scores">🏆 Fastest times</button>
+      </div>
       <div class="menu-modes">
         <button data-mode="pve">
           <canvas></canvas>
@@ -358,6 +449,20 @@
         <p class="skin-hint" aria-live="polite"></p>
       </div>
       <form method="dialog"><button class="skin-done">Done</button></form>
+    </dialog>
+    <dialog id="achievements" class="panel" aria-label="Achievements">
+      <h1>ACHIEVEMENTS</h1>
+      <p class="goal-count"></p>
+      <ul class="goal-list"></ul>
+      <form method="dialog"><button>Done</button></form>
+    </dialog>
+    <dialog id="scoreboard" class="panel" aria-label="Fastest times">
+      <h1>FASTEST TIMES</h1>
+      <p class="scores-rules">Time to win a PvE map, solo or co-op. Holding a map's fastest time unlocks Rainbow rings.</p>
+      <label>Map <select class="scores-map"></select></label>
+      <ol class="scores-list"></ol>
+      <p class="scores-note" aria-live="polite"></p>
+      <form method="dialog"><button>Done</button></form>
     </dialog>
     <div id="status" hidden></div>
     <dialog id="settings" class="panel" aria-label="Settings">

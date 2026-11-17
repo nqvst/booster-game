@@ -7,12 +7,12 @@ import { drawProp } from './props/index.ts'
 import { drawCannon, drawLaser, drawRocket } from './sprites.ts'
 import { createEffects } from './effects.ts'
 import { createTrails } from './trail.ts'
-import { DEFAULT_SKIN } from './skins.ts'
+import { DEFAULT_SKIN, SKINS } from './skins.ts'
 import { fitCanvas } from './brush.ts'
 import { context2d, find } from '../dom.ts'
 import { teamEntries } from '../sim/game.ts'
 import type { Explosion } from './effects.ts'
-import type { Skin } from './skins.ts'
+import type { Skin, SkinPart } from './skins.ts'
 import type { Time } from './theme.ts'
 import type { Biome, Team } from '../maps/parse.ts'
 
@@ -39,13 +39,14 @@ const rocket = (x: number, y: number, team: Team, pose: Pose = {}) => {
   return { x, y, team, angle, input: { left, right }, skin }
 }
 const BOTH = { left: true, right: true }
-// One skinned rocket per trail, to see them side by side.
-const SKINNED: Skin[] = [
-  { body: 'needle', paint: 'cherry', flame: 'azure', trail: 'rainbow' },
-  { body: 'bulb', paint: 'gold', flame: 'violet', trail: 'glitter' },
-  { body: 'fin', paint: 'mint', flame: 'pink', trail: 'petals' },
-  { body: 'classic', paint: 'jet', flame: 'white', trail: 'ash' },
-]
+// One skinned rocket per trail, with the other parts cycling through their options, so every skin shows up.
+const optionAt = <P extends SkinPart>(part: P, i: number) => {
+  const ids = Object.keys(SKINS[part]) as Skin[P][]
+  return ids[i % ids.length]
+}
+const SKINNED: Skin[] = Object.keys(SKINS.trail).map((_, i) => ({
+  body: optionAt('body', i), paint: optionAt('paint', i), flame: optionAt('flame', i), trail: optionAt('trail', i),
+}))
 let canyon = maps[DEFAULT_MAP]
 
 // Each cell draws around its center x, y. t: clock, boom: throttled explosion.

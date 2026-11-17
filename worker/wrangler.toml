@@ -1,7 +1,8 @@
-# TURN credentials Worker (turn.ts). Not deployed by CI: run `npx wrangler deploy`
-# from this folder after any change. How it works and how to change it: TURN.md.
-name = "booster-turn"
-main = "turn.ts"
+# The game's Worker (index.ts): TURN credentials (turn.ts, TURN.md) and the scoreboard (scores.ts).
+# Not deployed by CI: run `npx wrangler deploy` from this folder after any change.
+# Try it locally with `npx wrangler dev`: the game on the dev server talks to http://localhost:8787.
+name = "booster-turn" # from before it kept scores; renaming would change the URL old pages call
+main = "index.ts"
 compatibility_date = "2026-10-01"
 workers_dev = true # serves https://booster-turn.nqvst.workers.dev
 preview_urls = false
@@ -9,3 +10,12 @@ preview_urls = false
 [vars]
 TURN_KEY_ID = "ef80c8f0392410356da52938acbaa5e9" # not secret: useless without the token
 ALLOWED_ORIGINS = "https://nqvst.github.io,http://localhost:5173"
+
+# Scores live in one Durable Object (scoreboard.ts). The first deploy creates it; nothing to set up by hand.
+[[durable_objects.bindings]]
+name = "SCOREBOARD"
+class_name = "Scoreboard"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Scoreboard"]

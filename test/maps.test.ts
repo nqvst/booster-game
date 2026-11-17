@@ -4,17 +4,20 @@ import { TEAMS, parseMap } from '../src/maps/parse.ts'
 import { mirrorMap } from '../src/editor/model.ts'
 import { createGame, maxPlayersPerTeam } from '../src/sim/game.ts'
 import { TEAM_SIZE } from '../src/lobby.ts'
+import { playProblems } from './playable.ts'
 
 const dir = new URL('../src/maps/', import.meta.url)
 
 // Every shipped map parses, and parsing keeps it as is. PvP maps are fair: mirroring changes nothing.
 // PvP pads fit a full lobby team, or the last player to join can't spawn.
+// Every map can be played: rockets spawn in the open, turrets stand on something and there's a way to the flag.
 const sorted = (map: object) => Object.fromEntries(
   Object.entries(map).map(([k, v]) => [k, Array.isArray(v) ? v.map((o) => JSON.stringify(o)).sort() : v]),
 )
 for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
   const raw = JSON.parse(readFileSync(new URL(file, dir), 'utf8'))
   assert.deepEqual(parseMap(raw, file), raw, `${file} should parse unchanged`)
+  assert.deepEqual(playProblems(parseMap(raw, file)), [], `${file} should be playable`)
   if (raw.mode !== 'pvp') continue
   assert.deepEqual(sorted({ ...raw, ...mirrorMap(raw) }), sorted(raw), `${file}: PvP map should be symmetric (editor: Mirror)`)
   const game = createGame(parseMap(raw, file), [], 'pvp')
@@ -44,5 +47,17 @@ const flipped = parseMap({ ...canyon, props: [{ kind: 'lamp', x: 1, y: 2, flip: 
 assert.deepEqual(flipped, [{ kind: 'lamp', x: 1, y: 2, flip: true }, { kind: 'lamp', x: 1, y: 2 }], 'flip kept only when true')
 const hanging = parseMap({ ...canyon, cannons: [{ x: 1, y: 2, team: 'red', hang: true }, { x: 1, y: 2, team: 'red', hang: 1 }] }, 'test').cannons
 assert.deepEqual(hanging, [{ x: 1, y: 2, team: 'red', hang: true }, { x: 1, y: 2, team: 'red' }], 'hang kept only when true')
+
+// The playability check does catch broken maps.
+const unplayable = (change: (map: typeof canyon) => void) => {
+  const map = structuredClone(canyon)
+  change(map)
+  return playProblems(parseMap(map, 'test')).join('; ')
+}
+assert.match(unplayable((m) => m.solids.push({ x: 1000, y: 0, w: 100, h: 1400 })), /no route from the blue pad to the red flag/)
+assert.match(unplayable((m) => m.solids.push({ x: 100, y: 1100, w: 300, h: 130 })), /blue spawn slot 0 at 160,1222 is inside a solid/)
+assert.match(unplayable((m) => { m.cannons[0].y = 900 }), /cannon 0 at 2520,900 floats/)
+assert.match(unplayable((m) => m.cannons.push({ x: 715, y: 1020, team: 'red' })), /cannon 1 at 715,1020 can shoot rockets on the blue pad/)
+assert.match(unplayable((m) => { m.bases.red.pad.x = 3100 }), /red pad reaches outside the map/)
 
 console.log('maps ok')

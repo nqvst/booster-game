@@ -1,7 +1,7 @@
 import type { Skin, SkinPart } from './art/skins.ts'
 import type { GoalId, Stats } from './progress.ts'
 import { config } from './config.ts'
-import { SKINS, SKIN_PARTS } from './art/skins.ts'
+import { SKINS, SKIN_PARTS, earnedSkin } from './art/skins.ts'
 import { SKIES } from './art/theme.ts'
 import { fitCanvas } from './art/brush.ts'
 import { drawRocket } from './art/sprites.ts'
@@ -38,6 +38,7 @@ export function createSkinPicker(dialog: HTMLDialogElement, skin: Skin, stats: S
   return {
     skin,
     open() {
+      Object.assign(skin, earnedSkin(skin, stats)) // a record, and what it unlocked, can be lost
       render() // stats may have grown since last time
       hint.textContent = ''
       dialog.showModal()
